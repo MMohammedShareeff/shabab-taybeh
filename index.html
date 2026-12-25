@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الشباب الطيبة</title>
+<meta name="claude:search" content="لعبة قصة وتجول ثلاثية الأبعاد بالعربي عن شلة صحاب بيوم جامعي كامل: من البوابة الرئيسية لساحة مبنى C والطابق التالت ولعبة دبابات وطواف وقت الغروب. فيها وضع القصة ووضع التجول الحر، وبتشتغل عالكمبيوتر والموبايل. A 3D campus walking and story game in Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(cairo-arabic-400-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:800;src:url(cairo-arabic-800-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:Cairo;font-weight:800;src:url(cairo-latin-800-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Lalezar;src:url(lalezar-arabic-400-normal.woff2)}
+:root{color-scheme:dark;--stone:#f1e6cc;--ink:#2a1b17;--iron:#1f6147;--wine:#7a1f34;--sun:#ffc45a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2a1b17;color:var(--stone);font:17px/1.6 Cairo,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:800 17px Cairo,Tahoma,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#view,#view canvas{position:fixed;inset:0;display:block;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="view"></div>
+<div id="ui">
+<style>
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vh,44px) clamp(18px,5vw,72px);background:linear-gradient(#2a1b1799,#2a1b1700 34%,#2a1b1700 58%,#2a1b17d9)}
+#title h1{font:400 clamp(62px,13.5vw,176px)/.92 Lalezar,Cairo;color:var(--stone);text-shadow:0 4px 0 var(--wine),0 10px 40px #0008}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.big{background:var(--sun);color:var(--ink);padding:10px 34px;border-radius:6px;font-size:20px}.big.alt{background:var(--stone)}.big.gh{background:#2a1b17b8;color:var(--stone)}.big:hover{filter:brightness(1.08)}
+#load{max-width:420px}#load p{font-weight:800}#bar{height:8px;background:#f1e6cc44;border-radius:4px;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+</style>
+<section id="title"><h1>الشباب الطيبة</h1><div><div id="load"><p id="ltx">بنفتح البوابة</p><div id="bar"><i id="lb"></i></div></div><div class="row" id="menu" hidden><button class="big" id="bGo">القصة</button><button class="big alt" id="bCont" hidden>كمّل من وين وقفت</button><button class="big alt" id="bFree">تجوّل حر</button><button class="big gh" id="bCrew">الشلة</button></div></div></section>
+<style>
+#goal{position:absolute;top:14px;inset-inline-start:14px;background:#2a1b17cc;padding:8px 16px;border-radius:6px;max-width:min(66vw,420px);border-bottom:3px solid var(--sun)}#goal b{font-weight:800;display:block;line-height:1.4}#dist{font-size:14px;opacity:.85}
+#top{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:8px}#top button{background:#2a1b17cc;border-radius:6px;padding:0 14px;font-size:15px}
+#arrow{position:absolute;top:92px;left:50%;margin-left:-22px;width:44px;height:44px;pointer-events:none!important}
+#act{position:absolute;bottom:clamp(96px,20vh,170px);left:50%;transform:translateX(-50%);background:var(--sun);color:var(--ink);padding:8px 26px;border-radius:6px;font-size:19px;white-space:nowrap}
+#run{position:absolute;bottom:34px;right:26px;width:74px;height:74px;border-radius:50%;background:#2a1b17aa;border:3px solid var(--stone)}#run.on,#zm.on{background:var(--sun);color:var(--ink)}
+#zm{position:absolute;bottom:126px;right:32px;width:62px;height:62px;border-radius:50%;background:#2a1b17aa;border:3px solid var(--stone);font-size:15px;pointer-events:auto;z-index:6}
+#zm.up{bottom:auto;top:16px;right:16px}
+#joy{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:3px solid #f1e6cc88;background:#2a1b1744;pointer-events:none!important}#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:var(--stone)}
+#help{position:absolute;top:96px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;background:#2a1b17cc;padding:8px 18px;border-radius:6px}
+#bark{position:absolute;bottom:clamp(30px,8vh,64px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,640px);text-align:center;font-size:20px;background:#2a1b17c4;padding:7px 20px;border-radius:6px;pointer-events:none!important}#bname{color:var(--sun);font-weight:800;margin-inline-end:6px}
+@media(max-width:700px){#bark{bottom:124px;font-size:17px}#help{top:104px;font-size:15px}#goal{font-size:15px}}
+</style>
+<div id="hud" hidden><div id="goal" hidden><b id="goaltx"></b><span id="dist"></span></div><div id="top"><button id="bMap">الخريطة</button><button id="bMenu">القائمة</button></div><svg id="arrow" viewBox="-22 -22 44 44" hidden aria-hidden="true"><path d="M0-19 13 12 0 5-13 12Z" fill="#ffc45a" stroke="#2a1b17" stroke-width="2"/></svg><button id="act" hidden><span id="acttx"></span></button><button id="run" hidden>اركض</button></div>
+<button id="zm" hidden>زوم</button><div id="joy" hidden><div id="knob"></div></div><p id="help" hidden></p><p id="bark" hidden><span id="bname"></span><span id="btext"></span></p>
+<style>
+#dlg{position:absolute;bottom:clamp(14px,4vh,40px);left:50%;transform:translateX(-50%);width:min(94vw,860px);min-height:112px;background:var(--stone);color:var(--ink);border-radius:8px;padding:22px 26px 18px;cursor:pointer;box-shadow:0 10px 40px #0006}
+#dname{position:absolute;top:-20px;inset-inline-start:22px;background:var(--wine);color:var(--stone);font-weight:800;padding:3px 20px;border-radius:5px;font-size:19px}#dtext{font-size:clamp(19px,2.3vw,25px);line-height:1.55}#dmore{position:absolute;bottom:10px;inset-inline-end:18px;width:0;height:0;border:9px solid transparent;border-top-color:var(--wine);border-bottom:0;animation:bob .8s infinite alternate}@keyframes bob{to{transform:translateY(5px)}}
+#dlg.nar{background:#2a1b17d9;color:var(--stone);text-align:center;min-height:76px}
+#choices{position:absolute;bottom:clamp(150px,30vh,270px);right:max(3vw,14px);display:grid;gap:10px;width:min(88vw,360px)}@media(max-width:700px){#choices{right:50%;transform:translateX(50%)}}#choices button{background:#2a1b17e6;border:2px solid var(--sun);border-radius:6px;padding:8px 18px;font-size:19px}#choices button:hover{background:var(--sun);color:var(--ink)}
+#card{position:absolute;top:74px;inset-inline-end:14px;width:224px;background:var(--stone);color:var(--ink);border-radius:8px;overflow:hidden;transform:translateX(-130%);transition:transform .45s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 30px #0006;pointer-events:none!important}#card.in{transform:none}#card img{display:block;width:100%;height:190px;object-fit:cover;object-position:50% 25%}#card div{padding:8px 14px 12px;line-height:1.35}#cname{font-weight:800;font-size:20px}#cnick{color:var(--wine);font-weight:800}#cline{font-size:15px}
+@media(max-width:700px){#card{width:150px}#card img{height:126px}#cname{font-size:16px}#cline{font-size:13px}#cnick{font-size:14px}}@media(max-height:480px){#card{width:140px;top:62px}#card img{height:100px}#dlg{min-height:84px;padding:18px 22px 12px}#choices{bottom:110px;grid-template-columns:1fr 1fr;width:min(88vw,620px)}}
+#fade{position:absolute;inset:0;background:#120b09;opacity:0;pointer-events:none!important;transition:opacity .6s;display:grid;place-items:center}#fade.on{opacity:1}#ftx{font:400 clamp(34px,6vw,64px) Lalezar,Cairo}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none!important}.mid.in{opacity:1}#chT,#end b{font:400 clamp(64px,13vw,170px)/1 Lalezar,Cairo;text-shadow:0 4px 0 var(--wine),0 8px 40px #000a}#chS,#end span{font-size:clamp(20px,3vw,30px);text-shadow:0 2px 10px #000}
+#told{background:#0000;transition:opacity .12s;place-content:end center;padding-bottom:5vh}#told b{font:400 clamp(70px,14vw,190px)/1 Lalezar,Cairo;color:#e9f3dc;text-shadow:0 0 60px #000}#told span{font-size:28px;text-shadow:0 2px 12px #000}
+</style>
+<section id="card"><img id="cimg" alt=""><div><p id="cname"></p><p id="cnick"></p><p id="cline"></p></div></section>
+<section id="dlg" hidden><p id="dname"></p><p id="dtext" aria-live="polite"></p><i id="dmore" hidden></i></section><div id="choices" hidden></div>
+<div id="chap" class="mid"><b id="chT"></b><span id="chS"></span></div><div id="end" class="mid"><b>الشباب الطيبة</b><span>النهاية</span></div><div id="fade"><p id="ftx"></p></div><div id="told" class="mid"><b>قلتلكم.</b><span>— عاصم</span></div>
+<style>
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:#120b09b8;padding:14px;overflow:auto}
+.phone{width:min(320px,86vw);aspect-ratio:9/17.5;max-height:92vh;border-radius:34px;background:#0e0f12;padding:10px;box-shadow:0 20px 60px #000a;animation:ring .12s infinite alternate}@keyframes ring{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}.pcall{height:100%;border-radius:26px;background:var(--iron);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;overflow:hidden;padding:12px}.pcall video{width:100%;height:100%;object-fit:contain}.pav{width:112px;height:112px;border-radius:50%;background:var(--sun);color:var(--ink);font:400 70px/112px Lalezar;margin:10px}.pcall h2{font:400 46px/1.1 Lalezar}.pbt{display:flex;gap:26px;margin-top:34px}.pbt button{width:92px;height:60px;border-radius:30px}.pbt .no{background:#c4372c}.pbt .yes{background:#3fae5c}.pmsg{font-size:22px;font-weight:800;min-height:36px}
+.dc{width:min(640px,96vw);height:min(640px,90vh);background:#f7f1e2;color:var(--ink);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}.dch{background:var(--iron);color:var(--stone);padding:10px 18px;display:flex;justify-content:space-between}.dcb{flex:1;overflow:auto;padding:14px}.ms{display:flex;gap:12px;margin-bottom:12px}.ms img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.ms b{color:var(--wine);font-weight:800}#dct{opacity:.7}.dc>.big{margin:10px auto}
+.poster{position:relative;width:min(400px,68vw);background:#c9a35c;color:#2a1b17;padding:26px 18px 16px;border-radius:4px;text-align:center;overflow:hidden;margin-top:4px}.poster h3{font:400 52px/1 Lalezar;color:#5a1424}.poster p{font-weight:800}.poster strong{display:block;background:#5a1424;color:#ffe2a4;margin:92px -18px 8px;padding:4px;font-size:20px}.poster small{font-size:14px}.poster i{position:absolute;bottom:96px;width:74px;height:30px;background:#3d5a33;border-radius:6px 10px 4px 4px;box-shadow:0 -14px 0 -7px #3d5a33,0 11px 0 -3px #23261c}.poster i::after{content:'';position:absolute;top:-9px;right:60px;width:46px;height:6px;background:#3d5a33}.poster i:nth-child(1){right:14%}.poster i:nth-child(2){left:12%;transform:scaleX(-1);filter:hue-rotate(-90deg) saturate(1.8)}.poster i:nth-child(3){left:42%;bottom:120px;transform:scale(.7);filter:hue-rotate(110deg)}
+.credits{background:#120b09;z-index:5}.roll{text-align:center;width:min(1080px,100%)}.roll h2{font:400 clamp(56px,9vw,110px)/1.1 Lalezar;color:var(--sun)}.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:14px;margin:18px 0}figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}figcaption{font-weight:800;line-height:1.3;margin-top:4px;font-size:15px}figcaption small{display:block;color:var(--sun);font-size:14px}.skip{position:sticky;bottom:10px;margin-top:10px}
+.tanks{position:absolute;inset:0;background:#241a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;touch-action:none;z-index:4}.tanks canvas{max-width:100%;max-height:calc(100% - 110px);border:6px solid #14100a;border-radius:10px;touch-action:none}.tk-bar{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center}.tk-bar b{font:400 32px Lalezar;color:var(--sun)}.tk-bar button{background:var(--stone);color:var(--ink);border-radius:6px;padding:0 18px}
+.mapw{overflow-x:auto;border-radius:6px}.mapw canvas{min-width:820px}.pl button{background:#dccba4;border-radius:6px;padding:4px 14px;font-size:16px}.pan{background:var(--stone);color:var(--ink);border-radius:8px;padding:22px;width:min(900px,100%);max-height:92vh;overflow:auto}.pan h2{font:400 44px/1.1 Lalezar;color:var(--wine);margin-bottom:12px}.pan .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.pan .big.alt{background:#dccba4}.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.crew figcaption small{color:var(--wine)}.crew q{font:400 14px Cairo;display:block;quotes:none}#mapc{width:100%;height:auto;display:block;border-radius:6px;background:#cdbb8e}
+</style>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
