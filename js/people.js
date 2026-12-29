@@ -55,7 +55,7 @@ function merged(id,parts){ // several body parts in one vertex-coloured mesh
 const M1=new T.Matrix4(),M2=new T.Matrix4(),Q1=new T.Quaternion(),Q2=new T.Quaternion();
 const basis=(m,d,p)=>{const x=d.clone().normalize(),z=x.clone().cross(p).normalize(),y=z.clone().cross(x);return m.makeBasis(x,y,z)};
 const AR={};for(const [s,k] of[[1,'L'],[-1,'R']]){const S=v3(s*.150,1.362,-.018),E=v3(s*.258,1.135,-.03),W=v3(s*.330,.905,.012);const po=v3(s*.4,.2,-1).normalize();AR[k]={s,S,d1:E.clone().sub(S),d2:W.clone().sub(E),po,b1:basis(new T.Matrix4(),E.clone().sub(S),po).invert(),b2:basis(new T.Matrix4(),W.clone().sub(E),po).invert()}}
-const Hm=v3(0,0,0),Ed=v3(0,0,0);
+const Hm=v3(0,0,0),Ed=v3(0,0,0),DN=v3(0,-1,0);
 function armIK(P,k,t,pole){const a=AR[k],u=P.b['u'+k],l=P.b['l'+k];Hm.copy(t).sub(a.S);let L=Hm.length();const mx=(L1+L2)*.998;if(L>mx){Hm.multiplyScalar(mx/L);L=mx}if(L<.12){Hm.multiplyScalar(.12/L);L=.12}
  const ca=(L1*L1+L*L-L2*L2)/(2*L1*L),dir=Hm.clone().normalize(),pl=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize();Ed.copy(dir).multiplyScalar(L1*ca).addScaledVector(pl,L1*Math.sqrt(Math.max(0,1-ca*ca)));
  const d2=Hm.clone().sub(Ed);M1.multiplyMatrices(basis(M2,Ed,pl),a.b1);Q1.setFromRotationMatrix(M1);M1.multiplyMatrices(basis(M2,d2,pl),a.b2);Q2.setFromRotationMatrix(M1);u.quaternion.copy(Q1);l.quaternion.copy(Q1).invert().multiply(Q2)}
@@ -76,7 +76,7 @@ export class Person{
   const sitT=this.pose.startsWith('sit')?1:0;a.sit+=(sitT-a.sit)*(this.snap?1:kk);a.v+=(this.speed-a.v)*k;const s=a.sit,w=Math.min(1,a.v/1.2)*(1-s),run=Math.max(0,Math.min(1,(a.v-2.2)/2));
   a.ph+=dt*(a.v*(run>.5?2.35:3.55)/this.sc);const c=Math.sin(a.ph),c2=Math.cos(a.ph),br=Math.sin(t*1.7)*.5;
   const lift=w*(.012+.03*run)*Math.abs(c2);b.hips.position.y=.93-(.93-a.seat-.10)*s+lift-w*.012;b.hips.position.z=-.04*s;
-  const sw=.46+.32*run;for(const [q,sg] of[['L',1],['R',-1]]){const f=c*sg,fc=c2*sg;const th=-f*sw*w-1.50*s-.02,kn=w*(Math.max(0,fc)*(.95+.75*run)+.1)+1.50*s+.02;b['t'+q].rotation.set(th,0,(sg*(.02+.09*s)));b['s'+q].rotation.x=kn;b['f'+q].rotation.x=-(th+kn)*.75*(1-s)-w*.1*f}
+  const sw=(.46+.32*run)*(this.girl?.74:1);for(const [q,sg] of[['L',1],['R',-1]]){const f=c*sg,fc=c2*sg;const th=-f*sw*w-1.50*s-.02,kn=w*(Math.max(0,fc)*(.95+.75*run)+.1)+1.50*s+.02;b['t'+q].rotation.set(th,0,(sg*(.02+.09*s)));b['s'+q].rotation.x=kn;b['f'+q].rotation.x=-(th+kn)*.75*(1-s)-w*.1*f}
   b.hips.rotation.y=c*.10*w;b.hips.rotation.x=-.02*s;b.spine.rotation.y=-c*.08*w;b.spine.rotation.x=.03*w+.14*run+.10*s+a.lean*.5;b.chest.rotation.x=br*.012+a.lean*.5+.02*s;
   // laughter
   a.laugh+=((this.laughing?1:0)-a.laugh)*k;a.talk+=((this.talking?1:0)-a.talk)*k;const lg=a.laugh*Math.sin(t*17)*.5+.5*a.laugh;b.chest.rotation.x+=lg*.07;b.chest.rotation.y=c*-.1*w+Math.sin(t*.9)*.02;b.chest.rotation.z=Math.sin(t*.43+a.ph)*.012*(1-w);
@@ -84,21 +84,38 @@ export class Person{
   const TL=this.TL||=v3(0,0,0),TR=this.TR||=v3(0,0,0),PL=this.PL||=v3(0,0,0),PR=this.PR||=v3(0,0,0);PL.set(.5,-.1,-1);PR.set(-.5,-.1,-1);
   const arm=(1-.0)*w;TL.set(.235,.885+run*.2*w,.03-c*.26*arm*(1+run*.3)+run*.12*w);TR.set(-.235,.885+run*.2*w,.03+c*.26*arm*(1+run*.3)+run*.12*w);
   const ps=this.pose,ge=a.talk*(1-w);
-  if(s>.02){TL.lerp(v3(.12,.98,.24),s);TR.lerp(v3(-.12,.98,.24),s)}
+  if(s>.02){const hy=1.062+(this.npc?.004:0)+(this.girl?.022:0);TL.lerp(v3(.105,hy,.285),s);TR.lerp(v3(-.105,hy,.285),s);PL.set(.62,-.55,-.7);PR.set(-.62,-.55,-.7)}
   if(ps==='sitphone'||ps==='phone'){const m=Math.sin(t*7)*.004;TL.set(.045,1.13+m,.29);TR.set(-.045,1.13-m,.29);PL.set(.8,-1,-.3);PR.set(-.8,-1,-.3)}
   else if(ps==='film'){TR.set(-.10,1.40,.40);PR.set(-.8,-1,-.2)}
-  else if(ps==='sitsmoke'||ps==='smoke'){const u=(t*.15+(this.o.h%7)*.13)%1,e=u<.1?u/.1:u<.27?1:u<.38?1-(u-.27)/.11:0,q=e*e*(3-2*e)*(1-a.talk);TR.set(-.17,s>.5?1.05:1.06,s>.5?.27:.2).lerp(v3(-.052,1.462,.158),q);PR.set(-1,-.9,-.15).lerp(v3(-.75,-1,-.1),q);if(s>.5)TL.set(.13,.985,.25);this.puff=u>.44&&u<.62&&a.talk<.3;this.draw=u>.13&&u<.27&&q>.5;this.exh=((this.exh||0)+((this.puff?1:0)-(this.exh||0))*k)}
+  else if(ps==='sitsmoke'||ps==='smoke'){const u=(t*.15+(this.o.h%7)*.13)%1,e=u<.1?u/.1:u<.27?1:u<.38?1-(u-.27)/.11:0,q=e*e*(3-2*e)*(1-a.talk);TR.set(-.17,s>.5?1.05:1.06,s>.5?.27:.2).lerp(v3(-.052,1.462,.158),q);PR.set(-1,-.9,-.15).lerp(v3(-.75,-1,-.1),q);if(s>.5)TL.set(.115,1.066,.28);this.puff=u>.44&&u<.62&&a.talk<.3;this.draw=u>.13&&u<.27&&q>.5;this.exh=((this.exh||0)+((this.puff?1:0)-(this.exh||0))*k)}
   else if(ps==='cup'||ps==='sitcup'){const u=(t*.09)%1,e=u<.1?u/.1:u<.18?1:u<.28?1-(u-.18)/.1:0,q=e*e*(3-2*e)*(1-a.talk);TR.set(-.13,1.10,.27).lerp(v3(-.03,1.46,.17),q);PR.set(-1,-1,-.2)}
   else if(ps==='clasp'){TL.set(.035,.99,.19);TR.set(-.035,1.0,.2);PL.set(1,-.3,-.5);PR.set(-1,-.3,-.5)}
   else if(ps==='cross'){TL.set(-.10,1.16,.17);TR.set(.10,1.13,.2);PL.set(1,-.6,-.1);PR.set(-1,-.6,-.1)}
   else if(ps==='papers'){TL.set(.07,1.10,.25);PL.set(1,-.6,-.4)}
   else if(ps==='hips'){TL.set(.19,1.0,.05);TR.set(-.19,1.0,.05);PL.set(1,.1,-.3);PR.set(-1,.1,-.3)}
+  if(ps==='sweep'){const u=Math.sin(t*2.3);TL.set(.13+.10*u,1.13,.30);TR.set(-.10+.17*u,.90,.36);PL.set(.8,-.7,-.4);PR.set(-.9,-.4,-.4);b.chest.rotation.y+=u*.13;b.spine.rotation.x+=.10}
+  else if(ps==='cheer'){const j=Math.max(0,Math.sin(t*7.4+this.o.h));TL.set(.27,1.72+.10*j,.10);TR.set(-.27,1.72+.10*Math.max(0,Math.sin(t*7.4+this.o.h+.7)),.10);PL.set(1,-.2,-.4);PR.set(-1,-.2,-.4);b.hips.position.y+=j*.16}
+  else if(ps==='clap'||ps==='sitclap'){const u=Math.abs(Math.sin(t*8.6+this.o.h));TL.set(.02+.10*u,1.20,.33);TR.set(-.02-.10*u,1.20,.33);PL.set(.9,-.7,-.3);PR.set(-.9,-.7,-.3)}
+  else if(ps==='ready'){TL.set(.30,.98,.27);TR.set(-.30,.98,.27);PL.set(1,.1,-.4);PR.set(-1,.1,-.4);for(const[q,sg]of[['L',1],['R',-1]]){b['t'+q].rotation.set(-.42,0,sg*.16);b['s'+q].rotation.x=.72;b['f'+q].rotation.x=-.3}b.hips.position.y-=.075;b.spine.rotation.x+=.22}
+  else if(ps==='dive'){TL.set(.12,1.83,.12);TR.set(-.12,1.83,.12);PL.set(1,.2,-.4);PR.set(-1,.2,-.4);for(const q of['L','R'])b['t'+q].rotation.x=q==='L'?-.25:.1}
+  else if(ps==='whistle'){TR.set(-.02,1.5,.13);PR.set(-1,-.6,-.1)}
+  if(this.kick>0){this.kick-=dt;const k=1-this.kick/.55,w1=k<.42?-(k/.42):k<.62?-1+(k-.42)/.2*2.1:1.1*(1-(k-.62)/.38);b.tR.rotation.x=-w1*.95+(k<.42?.1:0);b.sR.rotation.x=k<.42?1.15*k/.42:k<.6?1.15*(1-(k-.42)/.18):.05;b.spine.rotation.x+=k<.5?.10:-.08;TL.set(.42,1.22,.12);TR.set(-.30,1.08,-.2)}
+  // in the air: knees up, arms out
+  if(this.air>.01){const k=this.air;for(const[q,sg]of[['L',1],['R',-1]]){const u=sg>0?1:.45;b['t'+q].rotation.x+=(-.85*u-b['t'+q].rotation.x)*k;b['s'+q].rotation.x+=(1.15*u+.15-b['s'+q].rotation.x)*k;b['f'+q].rotation.x+=(.35-b['f'+q].rotation.x)*k}TL.lerp(v3(.40,1.24,.16),k);TR.lerp(v3(-.40,1.24,.16),k);PL.set(.6,-.6,-.6);PR.set(-.6,-.6,-.6)}
+  // the bag hangs from the right hand
+  if(this.carry&&!(this.bend>0)&&!ps.startsWith('sit')){TR.lerp(v3(-.265,.875,.03+Math.sin(a.ph)*.05*w),.92);PR.set(-.6,-.1,-1)}
+  // hands on the wall, one after the other, then up on it
+  if(this.climb){const c=this.climb,m=Math.sin(c.u*6.283);if(c.k<=0){TL.set(.19,1.70+.17*Math.max(0,m),.27);TR.set(-.19,1.70+.17*Math.max(0,-m),.27);PL.set(1,-.5,-.35);PR.set(-1,-.5,-.35);for(const[q,g]of[['L',-m],['R',m]]){const u=.5+.5*g;b['t'+q].rotation.set(-.35-.95*u,0,q==='L'?.16:-.16);b['s'+q].rotation.x=.65+1.05*u;b['f'+q].rotation.x=-.25}b.spine.rotation.x+=.05}
+   else{const o=c.o||0,u=Math.sin(Math.min(1,o*1.1)*3.14159);TL.set(.20,1.02,.34);TR.set(-.20,1.02,.34);PL.set(1,-.1,-.5);PR.set(-1,-.1,-.5);b.spine.rotation.x+=.55*u;b.chest.rotation.x+=.18*u;b.tL.rotation.set(-1.75*u,0,.12);b.sL.rotation.x=1.75*u+.05;b.tR.rotation.set(-.35*u,0,-.06);b.sR.rotation.x=.75*u+.05}}
+  // reaching: down to the floor, to a seat, or over the shoulder
+  if(this.bend>0){const T1=this.bendTo,k=this.bk=Math.min(1,(this.bk||0)+dt*4.2);if(T1==='shoulder'){TR.lerp(v3(-.10,1.36,.16),k);TL.lerp(v3(.10,1.34,.17),k*.8);PR.set(-1,-.4,.1)}else{const d=T1==='floor'?1:T1==='seat'?.62:.25;b.spine.rotation.x+=.62*d*k;b.chest.rotation.x+=.30*d*k;b.hips.position.y-=.24*d*k;b.hips.position.z-=.06*d*k;for(const q of['L','R']){b['t'+q].rotation.x-=.85*d*k;b['s'+q].rotation.x+=1.25*d*k;b['f'+q].rotation.x-=.4*d*k}TR.lerp(v3(-.13,1.02-.12*d,.50),k)}}else this.bk=Math.max(0,(this.bk||0)-dt*5);
   if(ge>.02&&!/phone|film/.test(ps)){const e=ge*.9,m=Math.sin(t*3.1),n=Math.sin(t*2.3+1);TR.lerp(v3(-.20+.05*n,1.14+.07*m,.27+.05*n),e*(ps.includes('smoke')||ps.includes('cup')?.0:1));TL.lerp(v3(.22+.04*m,1.08+.05*n,.24),e*(ps==='papers'?0:.65))}
   if(a.sh>.01){TR.lerp(v3(-.05,1.13+Math.sin(t*13)*.022*a.sh,.46),a.sh);PR.set(-.7,-1,-.4)}
   if(this.point){TR.set(-.16,1.33,.5);PR.set(-.6,-1,0)}
   if(this.wave){TR.set(-.28+Math.sin(t*9)*.07,1.62,.16);PR.set(-1,-.5,-.2)}
   if(a.laugh>.05&&!/phone/.test(ps))TL.lerp(v3(.05,1.04,.17),a.laugh*.8);
   const hk=this.snap?1:1-Math.exp(-dt*11);a.hl.lerp(TL,hk);a.hr.lerp(TR,hk);armIK(this,'L',a.hl,PL);armIK(this,'R',a.hr,PR);
+  if(this.broom&&ps==='sweep')this.sweepAt();
   // head: look at someone, nod while talking
   let hx=0,hy=0;if(this.look){const L=this.look.isVector3?this.look:this.look.eyePos(Ed);const dx=L.x-this.pos.x,dz=L.z-this.pos.z,d=Math.hypot(dx,dz);let y=Math.atan2(dx,dz)-this.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));hy=Math.max(-1.05,Math.min(1.05,y));if(Math.abs(y)>2.3)hy=0;hx=-Math.max(-.4,Math.min(.4,Math.atan2(L.y-this.eyeY(),d)))}else if(/phone/.test(ps))hx=.42;else hy=Math.sin(t*.31)*.16*(1-w);
   if(ps==='sitphone'&&this.look&&!this.talking&&!this.attend){hx=.42;hy=0}
@@ -107,12 +124,14 @@ export class Person{
   if(this.face){const o=this.talking?Math.max(0,.45+.55*Math.sin(t*15)*Math.sin(t*6.3+1)):this.laughing?.75:0;a.jaw+=(o-a.jaw)*(1-Math.exp(-dt*26));this.face.morphTargetInfluences[0]=a.jaw;this.nextBlink-=dt;if(this.nextBlink<0){a.bl=.13;this.nextBlink=1.6+R()*4.5}a.bl-=dt;this.lids.visible=a.bl>0}
   if(this.snap)this.snap=false;
   if(cam){const d=cam.position.distanceTo(this.pos);const v=d<(this.o.far||95)&&!(this.nearHide&&d<this.nearHide);if(this.g.visible!==v&&!this.hidden)this.g.visible=v;if(this.fine)this.fine.visible=d<15}}
+ // the broom hangs between the two hands and always reaches the ground
+ sweepAt(){const h=this.a.hl,l=this.a.hr,d=Ed.copy(l).sub(h).normalize();this.broom.position.set(h.x-REST[2][2],h.y-REST[2][3],h.z-REST[2][4]);this.broom.quaternion.setFromUnitVectors(DN,d)}
  eyeY(){return this.pos.y+(1.62-(.93-this.a.seat-.10)*this.a.sit)*this.sc}
  eyePos(v=v3(0,0,0)){const f=this.g.rotation.y;return v.set(this.pos.x+Math.sin(f)*.05,this.eyeY(),this.pos.z+Math.cos(f)*.05)}
  at(x,z,ry,pose){this.dest=null;this.pos.set(x,this.H?this.H(x,z,this.pos.y):this.pos.y,z);if(ry!==undefined)this.face_(ry);if(pose)this.setPose(pose);this.speed=0;this.a.v=0;this.snap=true;return this}
  face_(r){this.g.rotation.y=r;return this}
  faceTo(p){const q=p.pos||p;this.turnTo=Math.atan2(q.x-this.pos.x,q.z-this.pos.z);return this}
- setPose(p){this.pose=p;if(this.phone)this.phone.visible=/phone|film/.test(p);if(this.cig)this.cig.visible=/smoke/.test(p);if(this.cup)this.cup.visible=/cup/.test(p)||(!/phone/.test(p)&&this.o.cup&&!/sit$/.test(p));if(this.papers)this.papers.visible=p==='papers';if(this.bagM){const v=!/^sit/.test(p);for(const m of this.bagM)m.visible=v;this.bagF.visible=!v}return this}
+ setPose(p){if(p==='papers'&&!(this.pos.x>560&&this.pos.x<640))p='idle';this.pose=p;if(this.phone)this.phone.visible=/phone|film/.test(p);if(this.cig)this.cig.visible=/smoke/.test(p);if(this.cup)this.cup.visible=/cup/.test(p)||!!(!/phone/.test(p)&&this.o.cup&&!/sit$/.test(p));if(this.papers)this.papers.visible=p==='papers';if(this.bagM){const v=!/^sit/.test(p);for(const m of this.bagM)m.visible=v&&!this.bagOff;this.bagF.visible=!v&&(!this.bagOff||!!this.carry);if(this.bagHand&&this.carry)this.bagHand.visible=v}return this}
  walkTo(pts,sp=1.45){return new Promise(r=>{this.path=(Array.isArray(pts[0])?pts:[pts]).map(p=>v3(p[0],0,p[1]));this.dest=this.path.shift();this.ws=sp;this.done=r;if(this.pose.startsWith('sit'))this.setPose(this.o.papers?'papers':'idle')})}
  stop(){this.dest=null;this.speed=0;const d=this.done;this.done=null;d&&d()}
  walkStep(dt){const dx=this.dest.x-this.pos.x,dz=this.dest.z-this.pos.z,d=Math.hypot(dx,dz);if(d<.12+this.ws*dt){this.dest=this.path.shift()||null;if(!this.dest){this.speed=0;const f=this.done;this.done=null;f&&f()}return}this.speed=this.ws;const y=Math.atan2(dx,dz);let e=y-this.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));this.g.rotation.y+=e*Math.min(1,dt*8);this.pos.x+=dx/d*this.ws*dt;this.pos.z+=dz/d*this.ws*dt;if(this.H)this.pos.y+=(this.H(this.pos.x,this.pos.z,this.pos.y)-this.pos.y)*Math.min(1,dt*14)}
@@ -164,18 +183,32 @@ const NG={},NL={};
 const coarse=(g,c=.034)=>{const p=g.attributes.position.array,ix=g.index.array,m=new Map(),r=new Uint16Array(p.length/3),o=[];for(let i=0;i<r.length;i++){const k=Math.round(p[i*3]/c)+','+Math.round(p[i*3+1]/(c*1.25))+','+Math.round(p[i*3+2]/c)+','+(g.attributes.color.array[i*3]*40|0);if(!m.has(k))m.set(k,i);r[i]=m.get(k)}for(let i=0;i<ix.length;i+=3){const a=r[ix[i]],b=r[ix[i+1]],d=r[ix[i+2]];if(a!==b&&b!==d&&a!==d)o.push(a,b,d)}const q=g.clone();q.setIndex(o);return q};const matVC2=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});
 const rigid=(g,b,...ms)=>{for(const m of ms)g.applyMatrix4(m);const n=g.attributes.position.count,si=new Uint8Array(n*4),sw=new Uint8Array(n*4);for(let i=0;i<n;i++){si[i*4]=b;sw[i*4]=255}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));return g};
 const mS=(x,y,z)=>new T.Matrix4().makeScale(x,y,z),mT=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z),mX=a=>new T.Matrix4().makeRotationX(a);
-export function makeNPC(i,girl){const cols=['#2f3b4c','#7b2f2f','#d8d3c6','#3f5a49','#8a8f98','#22252b','#b7906a','#51627d','#e6e2d8','#6a4a63','#35506b','#a3553d'],pc=['#2a3344','#3d5573','#1f2126','#8d7f68','#4b4e55'],sk=['#cf9f7f','#c08d6b','#dcb093'],hc=['#1b1614','#2c211b','#3a2a20'];const sc=sk[i%3],o={h:girl?160+i%5*2.5:168+i*5%17,far:75,thin:.94+(i*7%5)*.035};const P=new Person(o);
- const L=i%26,key=(girl?'g':'b')+L,top=girl?'long':['tee','shirt','long','bomber','polo'][L%5],short=top==='tee'||top==='polo',tc=cols[(L*7+3)%12];
- if(!NG[key]){const pa=[[short?'arms':'hands',sk[L%3],0,tc],['pants',girl?tc:pc[L%5]],['shoes',L%2?'#e8e6e0':'#2a2a2d'],['soles','#cfcac0'],[top,tc],
+const shell=(rows,cols,f,wf)=>{const p=[],si=[],sw=[],ix=[];for(let r=0;r<rows;r++)for(let c=0;c<=cols;c++){const v=f(r/(rows-1),c/cols*Math.PI*2+Math.PI);p.push(...v);const w=wf(v);let q=0;for(let k=0;k<4;k++){const e=w[k]||[0,0];si.push(e[0]);const u=k===3?255-q:Math.min(255-q,Math.round(e[1]*255));q+=u;sw.push(u)}}for(let r=0;r<rows-1;r++)for(let c=0;c<cols;c++){const a=r*(cols+1)+c,b=a+1,d=a+cols+1;ix.push(a,b,d,b,d+1,d)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal;for(let r=0;r<rows;r++){const a=r*(cols+1),b=a+cols,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;for(const k of[a,b])n.setXYZ(k,x/l,y/l,z/l)}g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(si),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(sw),4,true));return g};
+const ss=(a,b,x)=>{if(a>b)return 1-ss(b,a,x);x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},lp=(L,y)=>{for(let i=0;i<L.length-1;i++)if(y<=L[i][0]&&y>=L[i+1][0]){const k=(L[i][0]-y)/(L[i][0]-L[i+1][0]);return L[i].map((v,j)=>v+(L[i+1][j]-v)*k)}return y>L[0][0]?L[0]:L[L.length-1]};
+// scarf over the head: closed everywhere except an oval round the face
+const scarfHead=()=>shell(13,26,(u,b)=>{const A0=.60,lip=u<.001?.93:u<.09?1.035:1.0,a=A0+(Math.PI-A0)*Math.max(0,(u-.08)/.92),k=(1+.012*Math.sin(b*5+a*3))*lip;return[.0945*Math.sin(a)*Math.cos(b)*k,1.606+(.128*Math.sin(a)*Math.sin(b)-.012*Math.max(0,-Math.sin(b))*Math.sin(a))*k,.002+.113*Math.cos(a)*(k>1?1.0:k)]},()=>[[4,1]]);
+// and round the neck, down over the shoulders and the chest
+const DR=[[1.575,.066,.078,.006],[1.52,.078,.090,.000],[1.485,.090,.098,-.006],[1.455,.118,.110,-.012],[1.43,.160,.121,-.014],[1.40,.197,.134,-.012],[1.36,.214,.146,-.008],[1.31,.212,.152,-.002],[1.25,.200,.153,.002],[1.20,.192,.150,.004]];
+const scarfNeck=()=>shell(15,26,(u,t)=>{const f=Math.max(0,Math.cos(t)),y=1.575-u*(.265+.09*f),q=lp(DR,y),bk=Math.cos(t)<0?1+.30*ss(1.54,1.43,y):1,k=1+.016*Math.sin(t*6+y*22)*ss(1.5,1.38,y);return[q[1]*Math.sin(t)*k,y,q[3]+q[2]*Math.cos(t)*k*bk]},v=>{const h=ss(1.43,1.52,v[1]);return[[4,h],[2,1-h]]});
+// a long skirt; the lower part is shared between the legs so it bends when she sits or walks
+const SK=[[1.02,.146,.114],[.95,.152,.122],[.86,.166,.134],[.79,.184,.152],[.70,.194,.158],[.5,.198,.166],[.30,.205,.178],[.10,.216,.19]];
+const skirt=()=>shell(17,28,(u,t)=>{const y=1.02-u*.925,q=lp(SK,y),k=1+.022*Math.sin(t*8)*ss(.8,.2,y);return[q[1]*Math.sin(t)*k,y,-.004+q[2]*Math.cos(t)*k]},v=>{const l=ss(-.11,.11,v[0]),h=ss(.80,.93,v[1]),s=1-ss(.44,.58,v[1]);const L=[[0,h],[11,(1-h)*l*(1-s)],[14,(1-h)*(1-l)*(1-s)],[12,(1-h)*l*s],[15,(1-h)*(1-l)*s]].sort((a,b)=>b[1]-a[1]).slice(0,4),t=L.reduce((a,b)=>a+b[1],0);return L.map(e=>[e[0],e[1]/t])});
+export function makeNPC(i,girl,kit){const cols=['#2f3b4c','#7b2f2f','#d8d3c6','#3f5a49','#8a8f98','#22252b','#b7906a','#51627d','#e6e2d8','#6a4a63','#35506b','#a3553d'],pc=['#2a3344','#3d5573','#1f2126','#8d7f68','#4b4e55'],sk=['#cf9f7f','#c08d6b','#dcb093'],hc=['#1b1614','#2c211b','#3a2a20'];const o={h:girl?160+i%5*2.5:168+i*5%17,far:75,thin:.94+(i*7%5)*.035};const P=new Person(o);
+ const L=i%26,key=(girl?'g':'b')+L+(kit?kit.c+(kit.p||'')+(kit.k||''):''),top=girl?'long':kit?'tee':['tee','shirt','long','bomber','polo'][L%5],short=top==='tee'||top==='polo',safe=c=>girl&&c==='#b7906a'?'#5b463c':c,tc=kit?kit.c:safe(cols[(L*7+3)%12]);
+ if(!NG[key]){const pa=[[short?'arms':'hands',sk[L%3],0,tc],['pants',girl?tc:kit&&kit.p||pc[L%5]],['shoes',L%2?'#e8e6e0':'#2a2a2d'],['soles','#cfcac0'],[top,tc],
   [rigid(new T.SphereGeometry(1,16,12),4,mS(.076,.112,.094),mT(0,1.6,.012)),sk[L%3]],[rigid(new T.CylinderGeometry(.05,.056,.13,12),4,mT(0,1.48,-.018)),sk[L%3]]];
-  if(girl){const hj=cols[(L*5+1)%12];pa.push([rigid(new T.SphereGeometry(1,18,12,Math.PI*.5+.62,Math.PI*2-1.24),4,mS(.092,.128,.112),mT(0,1.604,.004)),hj],[rigid(new T.ConeGeometry(.15,.2,16,1,true),4,mS(1,1,.85),mT(0,1.44,0)),hj],[rigid(new T.CylinderGeometry(.165,.235,.86,18,1,true),0,mS(1,1,.8),mT(0,.55,0)),tc])}
+  if(girl){let hj=safe(cols[(L*5+1)%12]);if(hj===tc)hj=safe(cols[(L*5+4)%12]);pa.push([scarfHead(),hj],[scarfNeck(),hj],[skirt(),tc])}
   else pa.push([rigid(new T.SphereGeometry(1,16,12,0,6.284,0,1.55),4,mS(.082,.112,.102),mX(-.32),mT(0,1.618,.004)),hc[L%3]]);
-  if(L%3===1){const bc=['#23262b','#4a3a2c','#2c3f55'][L%3===1?(L/3|0)%3:0];pa.push([rigid(new T.CapsuleGeometry(.12,.17,4,10),2,mS(1.1,1,.6),mT(0,1.18,-.2)),bc]);for(const e of[-1,1])pa.push([rigid(new T.TorusGeometry(.13,.014,5,12,3.4),2,new T.Matrix4().makeRotationY(Math.PI/2),mT(e*.115,1.28,-.02)),bc])}
-  NG[key]=merged(key,pa);NL[key]=coarse(NG[key])}
- P.skin(NG[key],girl?matVC2:matVC);P.npc=true;P.girl=girl;P.hasBag=L%3===1;P.lod=[NG[key],NL[key]];P.noBag=()=>{P.lod=null;const k=key.replace(/\d+/,m=>(+m+1)%26);return NG[k]||NG[key]};
+  if(kit&&kit.k==='work')pa.push([rigid(new T.CylinderGeometry(.093,.097,.075,20),4,mS(1,1,1.12),mT(0,1.69,.004)),kit.cap],[rigid(new T.CylinderGeometry(.1,.1,.01,20,1,false,-1.1,2.2),4,mS(.92,1,1.2),mX(.2),mT(0,1.66,.055)),kit.cap],...[1.02,1.2].map(y=>[rigid(new T.CylinderGeometry(.178,.178,.035,28,1,true),y>1.1?2:1,mS(1,1,.74),mT(0,y,-.002)),'#e9edf0']));
+  if(L%3===1&&!kit){const bc=['#23262b','#4a3a2c','#2c3f55'][L%3===1?(L/3|0)%3:0];pa.push([rigid(new T.CapsuleGeometry(.12,.17,4,10),2,mS(1.1,1,.6),mT(0,1.18,-.2)),bc]);for(const e of[-1,1])pa.push([rigid(new T.TorusGeometry(.13,.014,5,12,3.4),2,new T.Matrix4().makeRotationY(Math.PI/2),mT(e*.115,1.28,-.02)),bc])}
+  NG[key]=merged(key,pa);NL[key]=coarse(NG[key]);if(L%3===1&&!kit){NG[key+'n']=merged(key,pa.slice(0,-3));NL[key+'n']=coarse(NG[key+'n'])}}
+ P.skin(NG[key],girl?matVC2:matVC);P.npc=true;P.girl=girl;P.hasBag=L%3===1&&!kit;P.lod=[NG[key],NL[key]];P.wear=b=>{if(!P.hasBag||P.bagOn===b)return;P.bagOn=b;const k=b?key:key+'n';P.lod=[NG[k],NL[k]];P.lo=undefined;P.meshes[0].geometry=NG[k]};P.bagOn=true;
  {const G=new T.Group(),m=new T.Mesh(new T.BoxGeometry(.074,.15,.009),std(0x17181b,{roughness:.35})),q=new T.Mesh(new T.PlaneGeometry(.066,.138),new T.MeshBasicMaterial({color:0x9fc7e8}));q.position.z=.0052;G.add(m,q);G.rotation.set(-1.9,Math.PI,0);P.phone=P.prop('hR',G,-.335,.84,.075);G.position.set(-.012,-.085,.055);G.visible=false}
  {const G=new T.Mesh(new T.CylinderGeometry(.036,.027,.085,12),std(i%2?0xefe9dc:0x7a2420));P.cup=P.prop('hR',G,-.35,.8,.06);G.position.set(-.012,-.075,.06);G.rotation.set(1.35,0,0);G.visible=false}
  P.setPose('idle');P.snap=true;P.update(.016);return P}
+/* ---------- cleaning workers ---------- */
+export function makeWorker(i){const P=makeNPC(i,false,{c:'#d8691f',p:'#2c4a5e',k:'work',cap:'#2c4a5e'});const G=new T.Group(),m=(g,c,y,z=0)=>{const o=new T.Mesh(g,std(c));o.position.set(0,y,z);o.castShadow=true;G.add(o)};m(new T.CylinderGeometry(.013,.013,1.5,8),'#b98a4e',-.55);m(new T.BoxGeometry(.40,.05,.07),'#7d4a2a',-1.27);m(new T.BoxGeometry(.42,.12,.09),'#c9a552',-1.345);P.broom=G;P.b.chest.add(G);P.setPose('sweep');P.o.far=95;return P}
 /* ---------- the guard at the main gate ---------- */
 export function makeGuard(){const P=new Person({h:188,thin:1.24,far:95}),sk='#94643f',nv='#18233a';
  P.skin(merged('guard',[['arms',sk],['pants','#10151f'],['shoes','#141416'],['soles','#141416'],['shirt',nv],
